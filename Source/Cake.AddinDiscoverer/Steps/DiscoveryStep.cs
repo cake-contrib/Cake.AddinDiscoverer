@@ -2,6 +2,7 @@ using Cake.AddinDiscoverer.Models;
 using Cake.AddinDiscoverer.Utilities;
 using Cake.Incubator.StringExtensions;
 using NuGet.Common;
+using NuGet.Protocol;
 using NuGet.Protocol.Core.Types;
 using System;
 using System.Collections.Generic;
@@ -155,6 +156,10 @@ namespace Cake.AddinDiscoverer.Steps
 						{
 							addinMetadata.IsDeprecated = true;
 							addinMetadata.AnalysisResult.Notes = package.Description;
+						}
+						else if (package is PackageSearchMetadata pkgSearchMetadata && pkgSearchMetadata.DeprecationMetadata != null)
+						{
+							addinMetadata.IsDeprecated = true;
 						}
 						else
 						{
