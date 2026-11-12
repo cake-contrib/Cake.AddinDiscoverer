@@ -95,6 +95,12 @@ namespace Cake.AddinDiscoverer.Utilities
 				Version = new SemVersion(6, 0, 0),
 				RequiredFrameworks = new[] { "net8.0", "net9.0", "net10.0" },
 				OptionalFrameworks = Array.Empty<string>()
+			},
+			new CakeVersion
+			{
+				Version = new SemVersion(7, 0, 0),
+				RequiredFrameworks = new[] { "net10.0", "net11.0" },
+				OptionalFrameworks = Array.Empty<string>()
 			}
 		};
 
@@ -434,7 +440,7 @@ namespace Cake.AddinDiscoverer.Utilities
 				"Alias Categories",
 				ExcelHorizontalAlignment.Center,
 				(addin) => string.Join(", ", addin.AliasCategories),
-				(addin, cakeVersion) => addin.AliasCategories.Any() ? Color.LightGreen : Color.Red,
+				(addin, cakeVersion) => addin.AliasCategories.Length > 0 ? Color.LightGreen : Color.Red,
 				(addin) => null,
 				AddinType.Addin | AddinType.Module,
 				DataDestination.Excel
