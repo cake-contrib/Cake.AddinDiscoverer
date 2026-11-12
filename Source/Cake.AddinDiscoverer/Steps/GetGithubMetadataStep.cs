@@ -3,7 +3,6 @@ using Cake.AddinDiscoverer.Utilities;
 using Cake.Incubator.StringExtensions;
 using GraphQL.Client.Http;
 using System;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
@@ -108,7 +107,7 @@ namespace Cake.AddinDiscoverer.Steps
 									addin.AnalysisResult.OpenPullRequestsCount = pullRequestsCount;
 								}
 							}
-							catch (Exception e)
+							catch (Exception)
 							{
 								// It's safe to ignore errors here, as some repos may not allow issues or may have been deleted.
 								// Ideally, we should log these errors for further investigation.
