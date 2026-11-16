@@ -7,7 +7,6 @@ using OxyPlot.Legends;
 using OxyPlot.Series;
 using OxyPlot.WindowsForms;
 using System;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -29,9 +28,7 @@ namespace Cake.AddinDiscoverer.Steps
 		{
 			// ===========================================================================
 			// STEP 1: Load data from the previously generated CSV file
-			using TextReader reader = new StreamReader(context.StatsSaveLocation);
-			var csv = new CsvReader(reader, CultureInfo.InvariantCulture);
-			csv.Context.TypeConverterOptionsCache.GetOptions<DateTime>().Formats = new[] { Constants.CSV_DATE_FORMAT };
+			using var csv = CsvReader.FromFile(context.StatsSaveLocation);
 
 			var auditedCakeVersions = Constants.CAKE_VERSIONS.Select(c => c.Version.ToString(3));
 			var csvRecords = csv.GetRecords<AddinProgressSummary>().Where(r => auditedCakeVersions.Contains(r.CakeVersion)).ToList();
