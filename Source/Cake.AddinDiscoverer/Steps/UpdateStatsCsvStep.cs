@@ -2,7 +2,6 @@ using Cake.AddinDiscoverer.Models;
 using Cake.AddinDiscoverer.Utilities;
 using CsvHelper;
 using System;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -28,37 +27,32 @@ namespace Cake.AddinDiscoverer.Steps
 
 			var cakeVersionsForReport = Constants.CAKE_VERSIONS.Where(cakeVersion => cakeVersion.Version != Constants.VERSION_ZERO).ToArray();
 
-			using (var fs = new FileStream(context.StatsSaveLocation, FileMode.Append, FileAccess.Write))
-			using (TextWriter writer = new StreamWriter(fs))
+			using var fs = new FileStream(context.StatsSaveLocation, FileMode.Append, FileAccess.Write);
+			using var csv = CsvWriter.Create(fs);
+
+			var reportData = new ReportData(context.Addins);
+
+			foreach (var cakeVersion in cakeVersionsForReport)
 			{
-				var csv = new CsvWriter(writer, CultureInfo.InvariantCulture);
-				csv.Context.TypeConverterOptionsCache.GetOptions<DateTime>().Formats = new[] { Constants.CSV_DATE_FORMAT };
+				var addins = reportData
+					.GetAddinsForCakeVersion(cakeVersion, CakeVersionComparison.LessThanOrEqual)
+					.Where(a => a.Type.IsFlagSet(AddinType.Addin | AddinType.Module))
+					.Where(a => !a.IsDeprecated && string.IsNullOrEmpty(a.AnalysisResult.Notes))
+					.Where(a => a.AnalysisResult.CakeCoreVersion != null || a.AnalysisResult.CakeCommonVersion != null);
 
-				var reportData = new ReportData(context.Addins);
-
-				foreach (var cakeVersion in cakeVersionsForReport)
+				var summary = new AddinProgressSummary
 				{
-					var addins = reportData
-						.GetAddinsForCakeVersion(cakeVersion, CakeVersionComparison.LessThanOrEqual)
-						.Where(a => a.Type.IsFlagSet(AddinType.Addin | AddinType.Module))
-						.Where(a => !a.IsDeprecated && string.IsNullOrEmpty(a.AnalysisResult.Notes))
-						.Where(a => a.AnalysisResult.CakeCoreVersion != null || a.AnalysisResult.CakeCommonVersion != null);
-
-					var summary = new AddinProgressSummary
+					CakeVersion = cakeVersion.Version.ToString(),
+					Date = DateTime.UtcNow,
+					CompatibleCount = addins.Count(addin =>
 					{
-						CakeVersion = cakeVersion.Version.ToString(),
-						Date = DateTime.UtcNow,
-						CompatibleCount = addins.Count(addin =>
-						{
-							return addin.AnalysisResult.CakeCoreVersion.IsUpToDate(cakeVersion.Version) &&
-								addin.AnalysisResult.CakeCommonVersion.IsUpToDate(cakeVersion.Version);
-						}),
-						TotalCount = addins.Count()
-					};
+						return addin.AnalysisResult.CakeCoreVersion.IsUpToDate(cakeVersion.Version) &&
+							addin.AnalysisResult.CakeCommonVersion.IsUpToDate(cakeVersion.Version);
+					}),
+					TotalCount = addins.Count()
+				};
 
-					csv.WriteRecord(summary);
-					csv.NextRecord();
-				}
+				csv.WriteRecord(summary);
 			}
 		}
 	}
