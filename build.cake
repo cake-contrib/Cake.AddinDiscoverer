@@ -1,5 +1,5 @@
 // Install tools.
-#tool dotnet:?package=GitVersion.Tool&version=6.8.2
+#tool dotnet:?package=GitVersion.Tool&version=7.0.2
 
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -56,7 +56,15 @@ Setup(context =>
 	}
 
 	Information("Calculating version info...");
-	versionInfo = GitVersion(new GitVersionSettings() { OutputType = GitVersionOutput.Json });
+	if (!DirectoryExists(outputDir)) CreateDirectory(outputDir);
+	versionInfo = GitVersion(new GitVersionSettings()
+	{
+		UpdateAssemblyInfo = false,
+		OutputType = GitVersionOutput.Json,
+		Verbosity = GitVersionVerbosity.Diagnostic,
+		LogFilePath = MakeAbsolute(File($"{outputDir}gitversion.json.log")).FullPath,
+		MinToolVersion = 7,
+	});
 
 	Information("Building version {0} of {1} ({2}, {3}) using version {4} of Cake",
 		versionInfo.LegacySemVerPadded,
@@ -108,7 +116,10 @@ Task("AppVeyor-Build_Number")
 	GitVersion(new GitVersionSettings()
 	{
 		UpdateAssemblyInfo = false,
-		OutputType = GitVersionOutput.BuildServer
+		OutputType = GitVersionOutput.BuildServer,
+		Verbosity = GitVersionVerbosity.Quiet,
+		LogFilePath = MakeAbsolute(File($"{outputDir}gitversion.BuildServer.log")).FullPath,
+		MinToolVersion = 7,
 	});
 });
 
@@ -123,14 +134,8 @@ Task("Clean")
 
 	// Clean previous artifacts
 	Information("Cleaning {0}", outputDir);
-	if (DirectoryExists(outputDir))
-	{
-		SafeCleanDirectory(outputDir, false);
-	}
-	else
-	{
-		CreateDirectory(outputDir);
-	}
+	if (DirectoryExists(outputDir)) SafeCleanDirectory(outputDir, false);
+	else CreateDirectory(outputDir);
 });
 
 Task("Restore-NuGet-Packages")
@@ -222,7 +227,9 @@ Task("Upload-Artifacts")
 	{
 		 "Audit.xlsx",
 		 "Analysis_result.json",
-		 "Analysis_result.zip"
+		 "Analysis_result.zip",
+		 "gitversion.json.log",
+		 "gitversion.buildserver.log",
 	};
 
 	foreach (var artifact in artifacts)
@@ -364,6 +371,7 @@ static string GetRepoName(this ICakeContext context)
 // and "archives"). Do not use Cake's "CleanDirectories" alias because
 // there is no way to exclude a sub folder which prevents us from
 // exluding the subfolders we want to preserve.
+// Also preserve GitVersion log files.
 void SafeCleanDirectory(string directoryPath, bool deleteFiles)
 {
 	foreach (var directory in System.IO.Directory.EnumerateDirectories(directoryPath))
@@ -380,7 +388,14 @@ void SafeCleanDirectory(string directoryPath, bool deleteFiles)
 			// Delete files in this folder
 			if (deleteFiles) 
 			{
-				DeleteFiles($"{directory}/*.*");
+				foreach (var file in System.IO.Directory.EnumerateFileSystemEntries(directory))
+				{
+					// Preserve GitVersion log files
+					if (file != "gitversion.json.log" && file != "gitversion.buildserver.log")
+					{
+						DeleteFile(file);
+					}
+				}
 			}
 
 			// Clean the subfolders
