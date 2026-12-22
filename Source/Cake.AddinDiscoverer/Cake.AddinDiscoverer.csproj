@@ -4,7 +4,7 @@
     <OutputType>Exe</OutputType>
     <TargetFramework>net11.0-windows</TargetFramework>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
-    <Version>5.27.0</Version>
+    <Version>5.28.0</Version>
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
 
@@ -22,7 +22,7 @@
     <PackageReference Include="Cake.Incubator" Version="11.0.0" />
     <PackageReference Include="CommandLineParser" Version="2.9.1" />
     <PackageReference Include="CsvHelper" Version="34.1.0" />
-    <PackageReference Include="EPPlus" Version="8.7.3" />
+    <PackageReference Include="EPPlus" Version="8.7.4" />
     <PackageReference Include="FSharp.Core" Version="11.0.102" /> <!-- See comment in the FindAssemblyToAnalyze method about assembly resolution for explanation about this reference -->
     <PackageReference Include="GraphQL.Client" Version="6.1.0" />
     <PackageReference Include="GraphQL.Client.Serializer.SystemTextJson" Version="6.1.0" />
