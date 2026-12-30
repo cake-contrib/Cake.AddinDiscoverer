@@ -40,7 +40,8 @@ var isPullRequest = BuildSystem.AppVeyor.Environment.PullRequest.IsPullRequest;
 // doesn't work right on Linux and causes a lot of noise in the build log on Ubuntu in AppVeyor.
 // As of March 2025, the terminal logger doesn't seem to work right on Windows in AppVeyor either.
 // Therefore I am enabling it when building on my machine and turning it off in any other environment.
-var terminalLogger = (isLocalBuild && IsRunningOnWindows()) ? "on" : "off";
+var enableTerminalLogger = isLocalBuild && IsRunningOnWindows();
+var terminalLogger = enableTerminalLogger ? "on" : "off";
 
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -59,9 +60,7 @@ Setup(context =>
 	if (!DirectoryExists(outputDir)) CreateDirectory(outputDir);
 	versionInfo = GitVersion(new GitVersionSettings()
 	{
-		UpdateAssemblyInfo = false,
 		OutputType = GitVersionOutput.Json,
-		Verbosity = GitVersionVerbosity.Diagnostic,
 		LogFilePath = MakeAbsolute(File($"{outputDir}gitversion.json.log")).FullPath,
 		MinToolVersion = 7,
 	});

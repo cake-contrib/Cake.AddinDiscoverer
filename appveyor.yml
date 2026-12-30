@@ -39,7 +39,7 @@ cache:
   - .cake -> build.cake
 
 # Environment configuration
-image: Visual Studio 2022
+image: Visual Studio 2026
 
 #  Skip builds for doc changes
 skip_commits:
